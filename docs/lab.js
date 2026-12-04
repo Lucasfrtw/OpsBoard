@@ -30,7 +30,9 @@ function render(){
   const rows=[['Agents',agents,proposedAgents],['Handling time',format(serviceMinutes)+' min',format(serviceMinutes*(1-saving/100))+' min'],['Started requests',a.started,b.started],['Completed',a.completed,b.completed],['Unfinished',a.unfinished,b.unfinished],['Mean wait (started)',format(a.averageWait)+' min',format(b.averageWait)+' min']];
   $('comparison').replaceChildren(...rows.map(row=>{const tr=document.createElement('tr');for(const [i,value] of row.entries()){const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=value;tr.append(cell);}return tr;}));
 }
-ids.forEach(id=>$(id).addEventListener('input',render));
-$('reset').onclick=()=>{ids.forEach((id,i)=>{$(id).value=defaults[i];});render();};
+const presets={support:defaults,orders:[24,8,3,50,4,8],incident:[6,25,2,20,2,12]};
+$('preset').addEventListener('change',()=>{const values=presets[$('preset').value];if(!values)return;ids.forEach((id,i)=>{$(id).value=values[i];});render();});
+ids.forEach(id=>$(id).addEventListener('input',()=>{$('preset').value='custom';render();}));
+$('reset').onclick=()=>{$('preset').value='support';ids.forEach((id,i)=>{$(id).value=defaults[i];});render();};
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(latest,null,2)],{type:'application/json'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='flowlab-experiment.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 render();
