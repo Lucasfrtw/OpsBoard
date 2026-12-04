@@ -1,8 +1,10 @@
 # OpsBoard
 
+![OpsBoard — project workflow](assets/overview.svg)
+
 A compact operations workspace for managing work and testing process changes.
 
-**OpsBoard** combines a persistent Kanban dashboard with **FlowLab**, an interactive, deterministic queue simulator. Explore staffing and automation scenarios before touching a real workflow.
+**OpsBoard** combines a persistent Kanban dashboard with light and dark themes with **FlowLab**, an interactive, deterministic queue simulator. Explore staffing and automation scenarios before touching a real workflow.
 
 ## Run locally
 
@@ -19,7 +21,7 @@ npm start
 
 ## FlowLab
 
-Adjust request volume, handling time, current and proposed staffing, automation savings, and the experiment horizon. Compare completed requests, average waiting time among started jobs, and unfinished work. Export reproducible inputs and results as JSON. The simulator uses fixed arrival intervals and first-in-first-out assignment; it is not a forecast of real business savings.
+Choose a sample workflow or adjust request volume, handling time, current and proposed staffing, automation savings, and the experiment horizon. Compare completed requests, average waiting time among started jobs, and unfinished work. Export reproducible inputs and results as JSON. The simulator uses fixed arrival intervals and first-in-first-out assignment; it is not a forecast of real business savings.
 
 The static demo lives in `docs/`. To publish it with GitHub Pages, select **Settings → Pages → Deploy from a branch → main → /docs**.
 
@@ -30,7 +32,7 @@ The static demo lives in `docs/`. To publish it with GitHub Pages, select **Sett
 - DOM rendering without HTML injection, responsive layout
 - Automated API and simulation tests
 
-## Scope
+## Limitations
 
 Independent portfolio project with fictional sample data. The dashboard is a local single-user application, not a production multi-tenant service. Do not expose it directly to the internet. The static simulator does not send or store inputs on a server.
 
