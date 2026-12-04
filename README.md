@@ -33,3 +33,9 @@ The static demo lives in `docs/`. To publish it with GitHub Pages, select **Sett
 ## Scope
 
 Independent portfolio project with fictional sample data. The dashboard is a local single-user application, not a production multi-tenant service. Do not expose it directly to the internet. The static simulator does not send or store inputs on a server.
+
+## Container
+
+Run `docker compose up --build` to start the dashboard on localhost with a persistent volume. Do not change the loopback port binding for public exposure.
+
+The Browser and container checks workflow exercises task creation, editing and deletion, scenario controls, export and mobile layout. It uploads desktop and mobile screenshots as workflow artifacts.

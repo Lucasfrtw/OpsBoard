@@ -2,3 +2,7 @@ node_modules/
 *.sqlite*
 .env
 coverage/
+
+artifacts/
+playwright-report/
+test-results/

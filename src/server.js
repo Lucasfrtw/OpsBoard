@@ -56,5 +56,5 @@ export function createApp({dbPath=':memory:',seed=false}={}){
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const port=Number(process.env.PORT||3000);
-  createApp({dbPath:process.env.DB_PATH||'opsboard.sqlite',seed:process.env.DEMO_SEED==='1'}).listen(port,'127.0.0.1',()=>console.log('OpsBoard: http://127.0.0.1:'+port));
+  createApp({dbPath:process.env.DB_PATH||'opsboard.sqlite',seed:process.env.DEMO_SEED==='1'}).listen(port,process.env.HOST||'127.0.0.1',()=>console.log('OpsBoard: http://127.0.0.1:'+port));
 }
