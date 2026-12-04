@@ -1,3 +1,4 @@
+import {get as httpGet} from 'node:http';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -24,7 +25,8 @@ test('CRUD, validation and static UI',async t=>{
 test('rejects non-local host, unsafe IDs and oversized JSON',async t=>{
  const app=createApp();app.listen(0,'127.0.0.1');await once(app,'listening');t.after(()=>new Promise(r=>app.close(r)));
  const base='http://127.0.0.1:'+app.address().port;
- assert.equal((await fetch(base+'/api/tasks',{headers:{Host:'example.invalid'}})).status,403);
+ const foreignHost=await new Promise((resolve,reject)=>{httpGet(base+'/api/tasks',{headers:{Host:'example.invalid'}},response=>{response.resume();response.on('end',()=>resolve(response.statusCode));}).on('error',reject);});
+ assert.equal(foreignHost,403);
  assert.equal((await fetch(base+'/api/tasks/99999999999999999999',{method:'DELETE'})).status,400);
  assert.equal((await fetch(base+'/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'x'.repeat(20000)})})).status,400);
 });
