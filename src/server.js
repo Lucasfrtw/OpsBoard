@@ -17,7 +17,8 @@ function validate(body){
 }
 async function readJson(req){
   let size=0;const chunks=[];
-  for await(const chunk of req){size+=chunk.length;if(size>16384)throw new InputError('Request exceeds 16 KB');chunks.push(chunk);}
+  for await(const chunk of req){size+=chunk.length;if(size<=16384)chunks.push(chunk);}
+  if(size>16384)throw new InputError('Request exceeds 16 KB');
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new InputError('Invalid JSON');}
 }
 export function createApp({dbPath=':memory:',seed=false}={}){
@@ -27,11 +28,12 @@ export function createApp({dbPath=':memory:',seed=false}={}){
   if(seed&&!db.prepare('SELECT count(*) AS n FROM tasks').get().n){
     for(const row of [['Review onboarding flow','Alex','progress','high'],['Prepare client report','Jordan','backlog','medium'],['Update integration docs','Morgan','done','low'],['Audit API responses','Alex','backlog','high'],['Release dashboard MVP','Jordan','done','medium'],['Prepare customer interviews','Morgan','progress','medium'],['Create reporting template','Alex','backlog','low']])add.run(...row);
   }
-  const server=createServer(async(req,res)=>{
+  const server=createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
     const json=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
     try{
+      if(!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i.test(req.headers.host||''))return json(403,{error:'Local host required'});
       const path=new URL(req.url,'http://localhost').pathname;
       if(['POST','PATCH','DELETE'].includes(req.method)&&req.headers['sec-fetch-site']==='cross-site')return json(403,{error:'Cross-site request rejected'});
       if(['POST','PATCH'].includes(req.method)&&!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))return json(415,{error:'Expected application/json'});
@@ -44,9 +46,10 @@ export function createApp({dbPath=':memory:',seed=false}={}){
         if(req.method==='POST'){const result=add.run(...validate(await readJson(req)));return json(201,get.get(result.lastInsertRowid));}
       }
       const match=path.match(/^\/api\/tasks\/(\d+)$/);
-      if(match){const id=Number(match[1]),existing=get.get(id);
-        if(!existing)return json(404,{error:'Task not found'});
-        if(req.method==='PATCH'){const body=await readJson(req);if(!body||typeof body!=='object'||Array.isArray(body))throw new InputError('Expected an object');update.run(...validate({...existing,...body}),id);return json(200,get.get(id));}
+      if(match){const id=Number(match[1]);
+        if(!Number.isSafeInteger(id))return json(400,{error:'Invalid task ID'});
+        if(req.method==='PATCH'){const body=await readJson(req);if(!body||typeof body!=='object'||Array.isArray(body))throw new InputError('Expected an object');const existing=get.get(id);if(!existing)return json(404,{error:'Task not found'});update.run(...validate({...existing,...body}),id);return json(200,get.get(id));}
+        if(!get.get(id))return json(404,{error:'Task not found'});
         if(req.method==='DELETE'){del.run(id);return json(200,{deleted:true});}
       }
       return json(404,{error:'Not found'});
