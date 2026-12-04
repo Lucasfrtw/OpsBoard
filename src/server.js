@@ -33,6 +33,11 @@ export function createApp({dbPath=':memory:',seed=false}={}){
     const json=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
     try{
       const path=new URL(req.url,'http://localhost').pathname;
+      if(['POST','PATCH','DELETE'].includes(req.method)&&req.headers['sec-fetch-site']==='cross-site')return json(403,{error:'Cross-site request rejected'});
+      if(['POST','PATCH'].includes(req.method)&&!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))return json(415,{error:'Expected application/json'});
+      if(req.method==='GET'&&path==='/lab'){res.writeHead(302,{Location:'/lab/'});return res.end();}
+      const labAssets={'/lab/':['index.html','text/html'],'/lab/lab.css':['lab.css','text/css'],'/lab/lab.js':['lab.js','text/javascript'],'/lab/model.js':['model.js','text/javascript']};
+      if(req.method==='GET'&&Object.hasOwn(labAssets,path)){const [file,type]=labAssets[path];const data=await readFile(new URL('../docs/'+file,import.meta.url));res.writeHead(200,{'Content-Type':type+'; charset=utf-8'});return res.end(data);}
       if(req.method==='GET'&&Object.hasOwn(assets,path)){const [file,type]=assets[path];const data=await readFile(new URL('../public/'+file,import.meta.url));res.writeHead(200,{'Content-Type':type+'; charset=utf-8'});return res.end(data);}
       if(path==='/api/tasks'){
         if(req.method==='GET')return json(200,list.all());

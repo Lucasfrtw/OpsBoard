@@ -6,6 +6,10 @@ test('CRUD, validation and static UI',async t=>{
  const app=createApp();app.listen(0,'127.0.0.1');await once(app,'listening');t.after(()=>new Promise(r=>app.close(r)));
  const base='http://127.0.0.1:'+app.address().port,req=(path,method='GET',data)=>fetch(base+path,{method,headers:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});
  assert.equal((await req('/')).status,200);
+ assert.equal((await req('/lab/')).status,200);
+ assert.equal((await req('/lab/model.js')).status,200);
+ assert.equal((await fetch(base+'/api/tasks',{method:'POST',body:'{}'})).status,415);
+ assert.equal((await fetch(base+'/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','Sec-Fetch-Site':'cross-site'},body:'{}'})).status,403);
  assert.deepEqual(await (await req('/api/tasks')).json(),[]);
  assert.equal((await req('/api/tasks','POST',{title:''})).status,400);
  assert.equal((await req('/api/tasks','POST',{title:'X',status:'invalid'})).status,400);
