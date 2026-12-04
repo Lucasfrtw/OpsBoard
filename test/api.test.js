@@ -21,3 +21,10 @@ test('CRUD, validation and static UI',async t=>{
  assert.equal((await req(path,'PATCH',{title:'Gone'})).status,404);
  assert.deepEqual(await (await req('/api/tasks')).json(),[]);
 });
+test('rejects non-local host, unsafe IDs and oversized JSON',async t=>{
+ const app=createApp();app.listen(0,'127.0.0.1');await once(app,'listening');t.after(()=>new Promise(r=>app.close(r)));
+ const base='http://127.0.0.1:'+app.address().port;
+ assert.equal((await fetch(base+'/api/tasks',{headers:{Host:'example.invalid'}})).status,403);
+ assert.equal((await fetch(base+'/api/tasks/99999999999999999999',{method:'DELETE'})).status,400);
+ assert.equal((await fetch(base+'/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'x'.repeat(20000)})})).status,400);
+});
