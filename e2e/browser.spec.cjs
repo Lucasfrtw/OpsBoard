@@ -40,3 +40,21 @@ test('FlowLab adjusts results, exports and fits mobile',async({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   expect(errors).toEqual([]);
 });
+
+test('appearance persists across reloads',async({page})=>{
+  await page.goto(base);
+  await page.getByRole('button',{name:'Switch to light mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.screenshot({path:'artifacts/opsboard-light.png',fullPage:true});
+});
+test('FlowLab presets update experiment inputs',async({page})=>{
+  await page.goto(base+'/lab/');
+  await page.locator('#preset').selectOption('orders');
+  await expect(page.locator('#arrival')).toHaveValue('24');
+  await expect(page.locator('#service')).toHaveValue('8');
+  await page.getByRole('button',{name:'Reset'}).click();
+  await expect(page.locator('#preset')).toHaveValue('support');
+  await expect(page.locator('#arrival')).toHaveValue('12');
+});
