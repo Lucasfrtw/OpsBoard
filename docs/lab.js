@@ -4,7 +4,7 @@ const ids = ['arrival', 'service', 'agents', 'saving', 'proposed', 'hours'];
 const defaults = [12, 15, 2, 40, 3, 8];
 const presets = {support: defaults, orders: [24, 8, 3, 50, 4, 8], incident: [6, 25, 2, 20, 2, 12]};
 const $ = id => document.getElementById(id);
-const format = n => n.toLocaleString('en-US', {maximumFractionDigits: 1});
+const format = n => n.toLocaleString('en-US', {maximumFractionDigits: 2});
 const plot = {left: 48, right: 692, top: 28, bottom: 218};
 let latest;
 let chartGeometry;
@@ -103,7 +103,7 @@ function validateFields() {
 }
 
 function render() {
-  if (!validateFields()) return;
+  if (!validateFields()) { $('chart-tooltip').hidden = true; return; }
   const [arrivalsPerHour, serviceMinutes, agents, saving, proposedAgents, hours] = ids.map(id => $(id + '-number').valueAsNumber);
   const input = {arrivalsPerHour, serviceMinutes, agents, saving, proposedAgents, hours};
   const {current: a, proposed: b} = compare(input);
